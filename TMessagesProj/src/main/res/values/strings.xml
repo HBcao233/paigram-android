@@ -10,10 +10,19 @@
     <!--signin view-->
     <string name="YourPhone">Your Phone</string>
     <string name="StartText">Please confirm your country code and enter your phone number.</string>
+    <string name="StartTextEmail">Please enter your email address to receive a login code.</string>
+    <string name="StartTextUserId">Enter your Telegram user ID to receive a login code. Send /start to @paimooon_bot to get your ID.</string>
     <string name="StartTextPasskey">Please enter your phone number\nor **log in using passkey >**</string>
     <string name="Country">Country</string>
     <string name="YourNumber">Your phone number</string>
     <string name="PhoneNumber">Phone number</string>
+    <string name="EmailAddressHint">Email address</string>
+    <string name="YourUserId">Your Telegram user ID</string>
+    <string name="UserIdHint">Telegram user ID</string>
+    <string name="UserIdLogin">Telegram ID Login</string>
+    <string name="InvalidUserId">Invalid Telegram user ID.</string>
+    <string name="SentUserIdCode">We have sent a verification code for Telegram user ID %1$s to your Telegram account via @paimooon_bot.</string>
+    <string name="CheckTelegramCodeSubtitle">Please enter the verification code sent to your Telegram account %1$s by @paimooon_bot.</string>
     <string name="ChooseCountry">Choose a country</string>
     <string name="WrongCountry">Invalid country code</string>
     <string name="AccountAlreadyLoggedIn">This account is already logged in from this app.</string>

@@ -365,22 +365,22 @@ void Handshake::processHandshakeResponse_resPQ(TLObject *message, int64_t messag
             if (serverPublicKeys.empty()) {
                 if (ConnectionsManager::getInstance(currentDatacenter->instanceNum).testBackend) {
                     serverPublicKeys.emplace_back("-----BEGIN RSA PUBLIC KEY-----\n"
-                                                  "MIIBCgKCAQEAvKLEOWTzt9Hn3/9Kdp/RdHcEhzmd8xXeLSpHIIzaXTLJDw8BhJy1\n"
-                                                  "jR/iqeG8Je5yrtVabqMSkA6ltIpgylH///FojMsX1BHu4EPYOXQgB0qOi6kr08iX\n"
-                                                  "ZIH9/iOPQOWDsL+Lt8gDG0xBy+sPe/2ZHdzKMjX6O9B4sOsxjFrk5qDoWDrioJor\n"
-                                                  "AJ7eFAfPpOBf2w73ohXudSrJE0lbQ8pCWNpMY8cB9i8r+WBitcvouLDAvmtnTX7a\n"
-                                                  "khoDzmKgpJBYliAY4qA73v7u5UIepE8QgV0jCOhxJCPubP8dg+/PlLLVKyxU5Cdi\n"
-                                                  "QtZj2EMy4s9xlNKzX8XezE0MHEa6bQpnFwIDAQAB\n"
+                                                  "MIIBCgKCAQEA1W3dysKzdxGE9qWmN1Ifr27KZiWh33lGAQOjkczP7Q1RzrwTZkhb\n"
+                                                  "+hftKfxlFJq/LXrYMVt0PdQs5MFV4MNzCG3xoclgekzwC61YXzVlu/qwgsilObpp\n"
+                                                  "c5BD7+MZaqqhfxlZQuT4exVUhpt+H+7iZuzY/+0/ysjgoSwGs4XHXPrm0NS+Vh6y\n"
+                                                  "tnJDm4umzs749/NMKTEsCPyiTrYc/TPhq3kw/zN3Fg/hZAvXKB9YZCR34Ih0QuXD\n"
+                                                  "XJ8IKkQipIKtPBGqUvlIksB4HXTylC3M5aMCfAI/WPjhSFP5YSXK1v5JxJPDjxpx\n"
+                                                  "Nh3g8Fo1XMuu4D7mp7F+JYRaxpOZ7TFLcwIDAQAB\n"
                                                   "-----END RSA PUBLIC KEY-----");
                     serverPublicKeysFingerprints.push_back(0xa9e071c1771060cd);
                 } else {
                     serverPublicKeys.emplace_back("-----BEGIN RSA PUBLIC KEY-----\n"
-                                                  "MIIBCgKCAQEAvKLEOWTzt9Hn3/9Kdp/RdHcEhzmd8xXeLSpHIIzaXTLJDw8BhJy1\n"
-                                                  "jR/iqeG8Je5yrtVabqMSkA6ltIpgylH///FojMsX1BHu4EPYOXQgB0qOi6kr08iX\n"
-                                                  "ZIH9/iOPQOWDsL+Lt8gDG0xBy+sPe/2ZHdzKMjX6O9B4sOsxjFrk5qDoWDrioJor\n"
-                                                  "AJ7eFAfPpOBf2w73ohXudSrJE0lbQ8pCWNpMY8cB9i8r+WBitcvouLDAvmtnTX7a\n"
-                                                  "khoDzmKgpJBYliAY4qA73v7u5UIepE8QgV0jCOhxJCPubP8dg+/PlLLVKyxU5Cdi\n"
-                                                  "QtZj2EMy4s9xlNKzX8XezE0MHEa6bQpnFwIDAQAB\n"
+                                                  "MIIBCgKCAQEA1W3dysKzdxGE9qWmN1Ifr27KZiWh33lGAQOjkczP7Q1RzrwTZkhb\n"
+                                                  "+hftKfxlFJq/LXrYMVt0PdQs5MFV4MNzCG3xoclgekzwC61YXzVlu/qwgsilObpp\n"
+                                                  "c5BD7+MZaqqhfxlZQuT4exVUhpt+H+7iZuzY/+0/ysjgoSwGs4XHXPrm0NS+Vh6y\n"
+                                                  "tnJDm4umzs749/NMKTEsCPyiTrYc/TPhq3kw/zN3Fg/hZAvXKB9YZCR34Ih0QuXD\n"
+                                                  "XJ8IKkQipIKtPBGqUvlIksB4HXTylC3M5aMCfAI/WPjhSFP5YSXK1v5JxJPDjxpx\n"
+                                                  "Nh3g8Fo1XMuu4D7mp7F+JYRaxpOZ7TFLcwIDAQAB\n"
                                                   "-----END RSA PUBLIC KEY-----");
                     serverPublicKeysFingerprints.push_back(0xa9e071c1771060cd);
                 }

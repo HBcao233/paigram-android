@@ -260,6 +260,8 @@ public class ApplicationLoader extends Application {
             }
         }
 
+        TeamgramServerConfig.init(applicationContext);
+
         ApplicationLoader app = (ApplicationLoader) ApplicationLoader.applicationContext;
         app.initPushServices();
         if (BuildVars.LOGS_ENABLED) {
