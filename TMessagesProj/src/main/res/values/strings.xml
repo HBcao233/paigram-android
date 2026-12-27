@@ -21,6 +21,8 @@
     <string name="UserIdHint">Telegram user ID</string>
     <string name="UserIdLogin">Telegram ID Login</string>
     <string name="InvalidUserId">Invalid Telegram user ID.</string>
+    <string name="LoginRequestTimeout">Login request timed out. Please check your network connection and try again.</string>
+    <string name="LoginRequestFailed">Login failed. Please try again.</string>
     <string name="SentUserIdCode">We have sent a verification code for Telegram user ID %1$s to your Telegram account via @paimooon_bot.</string>
     <string name="CheckTelegramCodeSubtitle">Please enter the verification code sent to your Telegram account %1$s by @paimooon_bot.</string>
     <string name="ChooseCountry">Choose a country</string>

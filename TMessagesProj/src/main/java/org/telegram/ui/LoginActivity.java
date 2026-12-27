@@ -1991,6 +1991,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         private boolean nextPressed = false;
         private boolean confirmedNumber = false;
         private boolean emailMode;
+        private int loginRequestToken = 0;
+        private Runnable loginTimeoutRunnable;
 
         private int titleClickCount = 0;
         private long lastTitleClick = 0;
@@ -2882,9 +2884,18 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             }
         }
 
+        private void cancelLoginTimeout() {
+            if (loginTimeoutRunnable != null) {
+                AndroidUtilities.cancelRunOnUIThread(loginTimeoutRunnable);
+                loginTimeoutRunnable = null;
+            }
+        }
+
         @Override
         public void onCancelPressed() {
             nextPressed = false;
+            loginRequestToken++;
+            cancelLoginTimeout();
         }
 
         @Override
@@ -3250,9 +3261,15 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             phoneInputData.phoneNumber = emailMode ? phone : "+" + codeField.getText() + " " + phoneField.getText();
             phoneInputData.country = emailMode ? null : currentCountry;
             phoneInputData.patterns = emailMode ? null : phoneFormatMap.get(codeField.getText().toString());
+            cancelLoginTimeout();
+            final int requestToken = ++loginRequestToken;
             int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+                if (requestToken != loginRequestToken) {
+                    return;
+                }
+                cancelLoginTimeout();
                 nextPressed = false;
-                if (error == null) {
+                if (error == null && response != null) {
                     if (response instanceof TLRPC.TL_auth_sentCodeSuccess) {
                         final TLRPC.auth_Authorization auth = ((TLRPC.TL_auth_sentCodeSuccess) response).authorization;
                         if (auth instanceof TLRPC.TL_auth_authorizationSignUpRequired) {
@@ -3268,8 +3285,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         fillNextCodeParams(params, (TLRPC.auth_SentCode) response);
                     }
                 } else {
-                    if (error.text != null) {
+                    boolean errorHandled = false;
+                    if (error != null && error.text != null) {
                         if (error.text.contains("SESSION_PASSWORD_NEEDED")) {
+                            errorHandled = true;
                             TL_account.getPassword req2 = new TL_account.getPassword();
                             ConnectionsManager.getInstance(currentAccount).sendRequest(req2, (response1, error1) -> AndroidUtilities.runOnUIThread(() -> {
                                 nextPressed = false;
@@ -3291,32 +3310,47 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                 }
                             }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
                         } else if (error.text.contains("PHONE_NUMBER_INVALID")) {
+                            errorHandled = true;
                             if (emailMode) {
                                 needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.InvalidUserId));
                             } else {
                                 needShowInvalidAlert(LoginActivity.this, phone, phoneInputData, false);
                             }
                         } else if (error.text.contains("PHONE_PASSWORD_FLOOD")) {
+                            errorHandled = true;
                             needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("FloodWait", R.string.FloodWait));
                         } else if (error.text.contains("PHONE_NUMBER_FLOOD")) {
+                            errorHandled = true;
                             needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("PhoneNumberFlood", R.string.PhoneNumberFlood));
                         } else if (error.text.contains("PHONE_NUMBER_BANNED")) {
+                            errorHandled = true;
                             if (emailMode) {
                                 needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.BannedPhoneNumber));
                             } else {
                                 needShowInvalidAlert(LoginActivity.this, phone, phoneInputData, true);
                             }
                         } else if (error.text.contains("PHONE_CODE_EMPTY") || error.text.contains("PHONE_CODE_INVALID")) {
+                            errorHandled = true;
                             needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.InvalidCode));
                         } else if (error.text.contains("PHONE_CODE_EXPIRED")) {
+                            errorHandled = true;
                             onBackPressed(true);
                             setPage(VIEW_PHONE_INPUT, true, null, true);
                             needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("CodeExpired", R.string.CodeExpired));
                         } else if (error.text.startsWith("FLOOD_WAIT")) {
+                            errorHandled = true;
                             needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("FloodWait", R.string.FloodWait));
                         } else if (error.code != -1000) {
+                            errorHandled = true;
                             AlertsCreator.processError(currentAccount, error, LoginActivity.this, req, phoneInputData.phoneNumber);
                         }
+                    }
+                    if (!errorHandled) {
+                        String failMessage = getString(R.string.LoginRequestFailed);
+                        if (error != null && !TextUtils.isEmpty(error.text)) {
+                            failMessage = failMessage + "\n" + error.text;
+                        }
+                        needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), failMessage);
                     }
                 }
                 if (!isRequestingFirebaseSms) {
@@ -3324,6 +3358,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 }
             }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagTryDifferentDc | ConnectionsManager.RequestFlagEnableUnauthorized);
             needShowProgress(reqId);
+            loginTimeoutRunnable = () -> {
+                loginTimeoutRunnable = null;
+                if (requestToken != loginRequestToken || !nextPressed) {
+                    return;
+                }
+                nextPressed = false;
+                loginRequestToken++;
+                needHideProgress(true);
+                needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.LoginRequestTimeout));
+            };
+            AndroidUtilities.runOnUIThread(loginTimeoutRunnable, 20000);
         }
 
         private boolean numberFilled;
@@ -3484,6 +3529,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         @Override
         public void onDestroyActivity() {
             super.onDestroyActivity();
+            nextPressed = false;
+            loginRequestToken++;
+            cancelLoginTimeout();
             if (cancelRequestingPasskey != null) {
                 cancelRequestingPasskey.run();
                 cancelRequestingPasskey = null;
