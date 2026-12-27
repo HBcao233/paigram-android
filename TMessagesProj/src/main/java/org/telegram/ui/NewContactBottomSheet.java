@@ -212,8 +212,8 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         frameLayout.addView(lastNameField, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 58, Gravity.LEFT | Gravity.TOP, 0, 68, 0, 0));
         lastNameField.getEditText().setOnEditorActionListener((textView, i, keyEvent) -> {
             if (i == EditorInfo.IME_ACTION_NEXT) {
-                codeField.requestFocus();
-                codeField.setSelection(codeField.length());
+                phoneField.requestFocus();
+                phoneField.setSelection(phoneField.length());
                 return true;
             }
             return false;
@@ -223,8 +223,8 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         linearLayout.setOrientation(HORIZONTAL);
 
         phoneOutlineView = new OutlineTextContainerView(context);
-        phoneOutlineView.addView(linearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 4, 8, 16, 8));
-        phoneOutlineView.setText(LocaleController.getString(R.string.PhoneNumber));
+        phoneOutlineView.addView(linearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 16, 8, 16, 8));
+        phoneOutlineView.setText(LocaleController.getString(R.string.TelegramId));
         contentLayout.addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 0, 12, 0, 6));
 
         underPhoneTextView = new LinkSpanDrawable.LinksTextView(context);
@@ -269,13 +269,11 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         });
         countryContainer.setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(6), 0, Theme.getColor(Theme.key_listSelector)));
         countryContainer.addView(countryFlag, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
-        linearLayout.addView(countryContainer, LayoutHelper.createLinear(42, LayoutHelper.MATCH_PARENT));
 
         plusTextView = new TextView(context);
         plusTextView.setText("+");
         plusTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         plusTextView.setFocusable(false);
-        linearLayout.addView(plusTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT));
 
         codeField = new AnimatedPhoneNumberEditText(context) {
             @Override
@@ -295,7 +293,6 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         codeField.setImeOptions(EditorInfo.IME_ACTION_NEXT | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         codeField.setBackground(null);
         codeField.setContentDescription(LocaleController.getString(R.string.LoginAccessibilityCountryCode));
-        linearLayout.addView(codeField, LayoutHelper.createLinear(55, 36, -9, 0, 0, 0));
         codeField.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
@@ -423,26 +420,12 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
             return false;
         });
         codeDividerView = new View(context);
-        LinearLayout.LayoutParams params = LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 4, 8, 12, 8);
-        params.width = Math.max(2, dp(0.5f));
-        linearLayout.addView(codeDividerView, params);
 
         phoneField = new AnimatedPhoneNumberEditText(context) {
-
-            @Override
-            public boolean onKeyDown(int keyCode, KeyEvent event) {
-                if (keyCode == KeyEvent.KEYCODE_DEL && phoneField.length() == 0) {
-                    codeField.requestFocus();
-                    codeField.setSelection(codeField.length());
-                    codeField.dispatchKeyEvent(event);
-                }
-                return super.onKeyDown(keyCode, event);
-            }
-
             @Override
             protected void onFocusChanged(boolean focused, int direction, Rect previouslyFocusedRect) {
                 super.onFocusChanged(focused, direction, previouslyFocusedRect);
-                phoneOutlineView.animateSelection(focused || codeField.isFocused() ? 1f : 0f);
+                phoneOutlineView.animateSelection(focused ? 1f : 0f);
             }
         };
         phoneField.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
@@ -455,7 +438,7 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         phoneField.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         phoneField.setImeOptions(EditorInfo.IME_ACTION_NEXT | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         phoneField.setBackground(null);
-        phoneField.setContentDescription(LocaleController.getString(R.string.PhoneNumber));
+        phoneField.setContentDescription(LocaleController.getString(R.string.TelegramId));
         linearLayout.addView(phoneField, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 36));
         phoneField.addTextChangedListener(new TextWatcher() {
 
@@ -480,43 +463,6 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (!LoginActivity.ENABLE_PASTED_TEXT_PROCESSING || ignoreOnPhoneChange || ignoreOnPhoneChangePaste) {
-                    return;
-                }
-
-                String str = s.toString().substring(start, start + count).replaceAll("[^\\d]+", "");
-                if (str.isEmpty()) {
-                    return;
-                }
-
-                ignoreOnPhoneChangePaste = true;
-                for (int i = Math.min(3, str.length()); i >= 0; i--) {
-                    String code = str.substring(0, i);
-
-                    List<CountrySelectActivity.Country> list = codesMap.get(code);
-                    if (list != null && !list.isEmpty()) {
-                        List<String> patterns = phoneFormatMap.get(code);
-
-                        if (patterns == null || patterns.isEmpty()) {
-                            continue;
-                        }
-
-                        for (String pattern : patterns) {
-                            String pat = pattern.replace(" ", "");
-                            if (pat.length() == str.length() - i) {
-                                codeField.setText(code);
-                                ignoreOnTextChange = true;
-                                phoneField.setText(str.substring(i));
-                                ignoreOnTextChange = false;
-
-                                afterTextChanged(phoneField.getText());
-                                phoneField.setSelection(phoneField.getText().length(), phoneField.getText().length());
-                                break;
-                            }
-                        }
-                    }
-                }
-                ignoreOnPhoneChangePaste = false;
             }
 
             @Override
@@ -694,8 +640,8 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         qrButtonContainer.addView(notesField, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 58, Gravity.TOP, 0, 0, 0, 0));
         notesField.getEditText().setOnEditorActionListener((textView, i, keyEvent) -> {
             if (i == EditorInfo.IME_ACTION_NEXT) {
-                codeField.requestFocus();
-                codeField.setSelection(codeField.length());
+                phoneField.requestFocus();
+                phoneField.setSelection(phoneField.length());
                 return true;
             }
             return false;
@@ -734,54 +680,8 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         Collections.sort(countriesArray, Comparator.comparing(o -> o.name));
 
         if (!TextUtils.isEmpty(initialPhoneNumber)) {
-            TLRPC.User user = parentFragment.getUserConfig().getCurrentUser();
-            if (initialPhoneNumber.startsWith("+")) {
-                codeField.setText(initialPhoneNumber.substring(1));
-            } else if (initialPhoneNumberWithCountryCode || user == null || TextUtils.isEmpty(user.phone)) {
-                codeField.setText(initialPhoneNumber);
-            } else {
-                String phone = user.phone;
-                for (int a = 4; a >= 1; a--) {
-                    String sub = phone.substring(0, a);
-                    List<CountrySelectActivity.Country> country = codesMap.get(sub);
-                    if (country != null) {
-                        codeField.setText(sub);
-                        break;
-                    }
-                }
-                phoneField.setText(initialPhoneNumber);
-            }
+            phoneField.setText(PhoneFormat.stripExceptNumbers(initialPhoneNumber));
             initialPhoneNumber = null;
-        } else {
-            String country = null;
-            try {
-                TelephonyManager telephonyManager = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
-                if (telephonyManager != null) {
-                    country = telephonyManager.getSimCountryIso().toUpperCase();
-                }
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-
-            if (country != null) {
-                String countryName = languageMap.get(country);
-                if (countryName != null) {
-                    CountrySelectActivity.Country country1 = null;
-                    for (int i = 0; i < countriesArray.size(); i++) {
-                        if (Objects.equals(countriesArray.get(i).name, countryName)) {
-                            country1 = countriesArray.get(i);
-                            break;
-
-                        }
-                    }
-                    if (country1 != null) {
-                        codeField.setText(country1.code);
-                    }
-                }
-            }
-            if (codeField.length() == 0) {
-                phoneField.setHintText(null);
-            }
         }
 
 
@@ -868,41 +768,16 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
     }
 
     private void updatedTextPhone() {
-        final String phone = (codeField.getText().toString() + phoneField.getText().toString()).replaceAll("[^\\d]+", "");
-        boolean isFull = false;
-        for (int i = Math.min(3, phone.length()); i >= 0; i--) {
-            String code = phone.substring(0, i);
-
-            List<CountrySelectActivity.Country> list = codesMap.get(code);
-            if (list != null && !list.isEmpty()) {
-                List<String> patterns = phoneFormatMap.get(code);
-
-                if (patterns == null || patterns.isEmpty()) {
-                    continue;
-                }
-
-                for (String pattern : patterns) {
-                    String pat = pattern.replace(" ", "");
-                    if (phone.length() - i >= pat.length()) {
-                        isFull = true;
-                        break;
-                    }
-                }
-            }
-            if (isFull) break;
-        }
-
-        if (!isFull) {
+        final String phone = phoneField.getText().toString().replaceAll("[^\\d]+", "");
+        if (phone.length() < 5) {
             if (!TextUtils.isEmpty(lastPhone)) {
                 lastPhone = null;
                 updatedPhone(null);
             }
             return;
         }
-
         if (!TextUtils.equals(lastPhone, phone)) {
             updatedPhone(lastPhone = phone);
-            return;
         }
     }
 
@@ -1010,14 +885,6 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
             AndroidUtilities.shakeView(firstNameField);
             return;
         }
-        if (codeField.length() == 0) {
-            final Vibrator v = (Vibrator) parentFragment.getParentActivity().getSystemService(Context.VIBRATOR_SERVICE);
-            if (v != null) {
-                v.vibrate(200);
-            }
-            AndroidUtilities.shakeView(codeField);
-            return;
-        }
         if (phoneField.length() == 0) {
             final Vibrator v = (Vibrator) parentFragment.getParentActivity().getSystemService(Context.VIBRATOR_SERVICE);
             if (v != null) {
@@ -1043,7 +910,7 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         donePressed = true;
         showEditDoneProgress(true, true);
 
-        final String phone = "+" + codeField.getText().toString() + phoneField.getText().toString();
+        final String phone = PhoneFormat.stripExceptNumbers(phoneField.getText().toString());
         final String firstName = firstNameField.getEditText().getText().toString();
         final String lastName = lastNameField.getEditText().getText().toString();
         final String notes = notesField.getVisibility() == View.VISIBLE ? notesField.getEditText().getText().toString() : "";
@@ -1138,38 +1005,7 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         initialPhoneNumberWithCountryCode = withCountryCode;
 
         if (!TextUtils.isEmpty(initialPhoneNumber)) {
-            TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
-            if (initialPhoneNumber.startsWith("+")) {
-                codeField.setText(initialPhoneNumber.substring(1));
-            } else if (initialPhoneNumberWithCountryCode || user == null || TextUtils.isEmpty(user.phone)) {
-                codeField.setText(initialPhoneNumber);
-            } else {
-                boolean foundCountry = false;
-                String phone = user.phone;
-                for (int a = 4; a >= 1; a--) {
-                    String sub = phone.substring(0, a);
-                    List<CountrySelectActivity.Country> country = codesMap.get(sub);
-                    if (country != null && country.size() > 0) {
-                        final String regionCode = country.get(0).code;
-                        codeField.setText(regionCode);
-                        if (regionCode.endsWith("0") && initialPhoneNumber.startsWith("0")) {
-                            initialPhoneNumber = initialPhoneNumber.substring(1);
-                        }
-                        foundCountry = true;
-                        break;
-                    }
-                }
-                if (!foundCountry && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                    final Context ctx = ApplicationLoader.applicationContext;
-                    final String regionCode = (ctx != null) ? ctx.getSystemService(TelephonyManager.class).
-                            getSimCountryIso().toUpperCase(Locale.US) : Locale.getDefault().getCountry();
-                    codeField.setText(regionCode);
-                    if (regionCode.endsWith("0") && initialPhoneNumber.startsWith("0")) {
-                        initialPhoneNumber = initialPhoneNumber.substring(1);
-                    }
-                }
-                phoneField.setText(initialPhoneNumber);
-            }
+            phoneField.setText(PhoneFormat.stripExceptNumbers(initialPhoneNumber));
             initialPhoneNumber = null;
         }
 

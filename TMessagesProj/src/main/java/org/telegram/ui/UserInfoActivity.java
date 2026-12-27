@@ -23,7 +23,6 @@ import android.widget.TextView;
 
 import androidx.annotation.Keep;
 
-import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.messenger.BuildVars;
@@ -224,7 +223,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
         items.add(UItem.asHeader(getString(R.string.EditAccountInfoHeader)));
         if (user != null) {
             numberRow = items.size();
-            items.add(InfoCell.Factory.of(INFO_PHONE, R.drawable.menu_phone, PhoneFormat.getInstance().format("+" + user.phone), getString(R.string.TapToChangePhone), 0));
+            items.add(InfoCell.Factory.of(INFO_PHONE, R.drawable.menu_phone, user.phone, getString(R.string.TapToChangePhone), 0));
         }
         usernameRow = items.size();
         if (UserObject.getPublicUsername(user) != null) {

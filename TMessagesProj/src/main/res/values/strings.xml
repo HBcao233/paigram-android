@@ -19,6 +19,7 @@
     <string name="EmailAddressHint">Email address</string>
     <string name="YourUserId">Your Telegram user ID</string>
     <string name="UserIdHint">Telegram user ID</string>
+    <string name="TelegramId">Telegram ID</string>
     <string name="UserIdLogin">Telegram ID Login</string>
     <string name="InvalidUserId">Invalid Telegram user ID.</string>
     <string name="LoginRequestTimeout">Login request timed out. Please check your network connection and try again.</string>
