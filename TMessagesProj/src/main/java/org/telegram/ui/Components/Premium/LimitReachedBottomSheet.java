@@ -850,7 +850,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
             if (fromChat.username != null) {
                 link = "@" + fromChat.username;
             } else if (chatFull.exported_invite != null) {
-                link = chatFull.exported_invite.link;
+                link = AndroidUtilities.normalizeInviteLink(chatFull.exported_invite.link);
             } else {
                 dismiss();
                 return;

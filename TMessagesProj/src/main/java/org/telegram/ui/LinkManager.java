@@ -102,10 +102,39 @@ public class LinkManager {
         if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
             return handleHttp(uri);
 
-        if ("tg".equalsIgnoreCase(scheme))
-            return handleTg(uri);
+        if ("pg".equalsIgnoreCase(scheme))
+            return handlePg(uri);
 
         return false;
+    }
+
+    private boolean handlePg(Uri uri) {
+        uri = normalizeTgUri(uri);
+        final String authority = uri.getAuthority();
+        final List<String> pathSegments = uri.getPathSegments();
+        final String first = !TextUtils.isEmpty(authority) ? authority : (pathSegments != null && !pathSegments.isEmpty() ? pathSegments.get(0) : null);
+        if (!"resolve".equalsIgnoreCase(first)) {
+            return false;
+        }
+        String username = uri.getQueryParameter("username");
+        if (TextUtils.isEmpty(username)) {
+            username = uri.getQueryParameter("domain");
+        }
+        if (TextUtils.isEmpty(username)) {
+            return false;
+        }
+        if (username.startsWith("@")) {
+            username = username.substring(1);
+        }
+        if (TextUtils.isEmpty(username)) {
+            return false;
+        }
+        final BaseFragment fragment = getLastFragment();
+        if (fragment == null) {
+            return false;
+        }
+        getMessagesController().openByUserName(username, fragment, 0);
+        return true;
     }
 
     private boolean handleTonsite(Uri uri) {
@@ -1459,9 +1488,9 @@ public class LinkManager {
                     }
                     break;
                 }
-                case "tg2": {
-                    if (url.startsWith("tg2:resolve") || url.startsWith("tg2://resolve")) {
-                        return !TextUtils.isEmpty(uri.getQueryParameter("appname"));
+                case "pg": {
+                    if (url.startsWith("pg:resolve") || url.startsWith("pg://resolve")) {
+                        return !TextUtils.isEmpty(uri.getQueryParameter("username"));
                     }
                     break;
                 }

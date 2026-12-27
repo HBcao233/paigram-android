@@ -697,7 +697,7 @@ public class Browser {
 
             }
             return true;
-        } else if ("tg2".equals(uri.getScheme())) {
+        } else if ("pg".equalsIgnoreCase(uri.getScheme())) {
             return true;
         } else if ("telegram.dog".equals(host)) {
             String path = uri.getPath();

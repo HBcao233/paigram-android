@@ -1099,8 +1099,9 @@ public class ManageLinksActivity extends BaseFragment implements NotificationCen
                     options.add(R.drawable.msg_copy, getString(R.string.CopyLink), () -> {
                         try {
                             if (invite.link == null) return;
+                            final String link = AndroidUtilities.normalizeInviteLink(invite.link);
                             android.content.ClipboardManager clipboard = (android.content.ClipboardManager) ApplicationLoader.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE);
-                            android.content.ClipData clip = android.content.ClipData.newPlainText("label", invite.link);
+                            android.content.ClipData clip = android.content.ClipData.newPlainText("label", link);
                             clipboard.setPrimaryClip(clip);
                             BulletinFactory.createCopyLinkBulletin(ManageLinksActivity.this).show();
                         } catch (Exception e) {
@@ -1110,7 +1111,8 @@ public class ManageLinksActivity extends BaseFragment implements NotificationCen
                     options.add(R.drawable.msg_share, getString(R.string.ShareLink), () -> {
                         try {
                             if (invite.link == null) return;
-                            showDialog(new ShareAlert(getContext(), null, invite.link, false, invite.link, false, getResourceProvider()) {
+                            final String link = AndroidUtilities.normalizeInviteLink(invite.link);
+                            showDialog(new ShareAlert(getContext(), null, link, false, link, false, getResourceProvider()) {
                                 @Override
                                 protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_forumTopic topic, boolean showToast) {
                                     if (!showToast) return;
@@ -1360,14 +1362,15 @@ public class ManageLinksActivity extends BaseFragment implements NotificationCen
                 SpannableStringBuilder builder = new SpannableStringBuilder(invite.title);
                 Emoji.replaceEmoji(builder, titleView.getPaint().getFontMetricsInt(), false);
                 titleView.setText(builder);
-            } else if (invite.link.startsWith("https://teamgram.me/+")) {
-                titleView.setText(MessagesController.getInstance(currentAccount).linkPrefix + "/" + invite.link.substring("https://teamgram.me/+".length()));
-            } else if (invite.link.startsWith("https://teamgram.me/joinchat/")) {
-                titleView.setText(invite.link.substring("https://teamgram.me/joinchat/".length()));
-            } else if (invite.link.startsWith("https://")) {
-                titleView.setText(invite.link.substring("https://".length()));
             } else {
-                titleView.setText(invite.link);
+                final String link = AndroidUtilities.normalizeInviteLink(invite.link);
+                if (link.startsWith("pg://join?invite=")) {
+                    titleView.setText(link);
+                } else if (link.startsWith("https://")) {
+                    titleView.setText(link.substring("https://".length()));
+                } else {
+                    titleView.setText(link);
+                }
             }
 
             String joinedString = "";

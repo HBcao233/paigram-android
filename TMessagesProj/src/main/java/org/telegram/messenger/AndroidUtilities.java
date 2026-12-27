@@ -369,7 +369,7 @@ public class AndroidUtilities {
             final String HOST_NAME = "(" + IRI + "\\.)+" + GTLD;
             final Pattern DOMAIN_NAME = Pattern.compile("(" + HOST_NAME + "|" + IP_ADDRESS + ")");
             WEB_URL = Pattern.compile(
-                    "((?:(http|https|Http|Https|ton|tg|tonsite):\\/\\/(?:(?:[a-zA-Z0-9\\$\\-\\_\\.\\+\\!\\*\\'\\(\\)"
+                    "((?:(http|https|Http|Https|ton|pg|tonsite):\\/\\/(?:(?:[a-zA-Z0-9\\$\\-\\_\\.\\+\\!\\*\\'\\(\\)"
                             + "\\,\\;\\?\\&\\=]|(?:\\%[a-fA-F0-9]{2})){1,64}(?:\\:(?:[a-zA-Z0-9\\$\\-\\_"
                             + "\\.\\+\\!\\*\\'\\(\\)\\,\\;\\?\\&\\=]|(?:\\%[a-fA-F0-9]{2})){1,25})?\\@)?)?"
                             + "(?:" + DOMAIN_NAME + ")"
@@ -1372,7 +1372,7 @@ public class AndroidUtilities {
             Linkify.addLinks(text, Linkify.PHONE_NUMBERS);
         }
         if ((mask & Linkify.WEB_URLS) != 0) {
-            gatherLinks(links, text, LinkifyPort.WEB_URL, new String[]{"http://", "https://", "tg2://", "tonsite://"}, sUrlMatchFilter, internalOnly);
+            gatherLinks(links, text, LinkifyPort.WEB_URL, new String[]{"http://", "https://", "pg://"}, sUrlMatchFilter, internalOnly);
         }
         pruneOverlaps(links);
         if (links.size() == 0) {
@@ -5547,6 +5547,58 @@ public class AndroidUtilities {
             FileLog.e(e);
         }
         return false;
+    }
+
+    public static String normalizeInviteLink(String link) {
+        if (TextUtils.isEmpty(link)) {
+            return link;
+        }
+        final String trimmed = link.trim();
+        if (trimmed.startsWith("pg://join?invite=") || trimmed.startsWith("pg:join?invite=")) {
+            int index = trimmed.indexOf("invite=") + 7;
+            return "pg://join?invite=" + trimmed.substring(index);
+        }
+        String hash = null;
+        try {
+            Uri uri = Uri.parse(trimmed);
+            final String scheme = uri.getScheme();
+            if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+                String host = uri.getHost();
+                if (host != null) {
+                    host = host.toLowerCase();
+                }
+                final boolean supportedHost = "t.me".equals(host) || "telegram.me".equals(host) || "telegram.dog".equals(host)
+                        || "teamgram.me".equals(host) || "teamgram.io".equals(host)
+                        || (host != null && host.endsWith(".t.me"));
+                if (supportedHost) {
+                    final String path = uri.getPath();
+                    if (!TextUtils.isEmpty(path)) {
+                        if (path.startsWith("/+")) {
+                            hash = path.substring(2);
+                        } else if (path.startsWith("/joinchat/")) {
+                            hash = path.substring("/joinchat/".length());
+                        }
+                    }
+                }
+            } else if ("pg".equalsIgnoreCase(scheme)) {
+                final String invite = uri.getQueryParameter("invite");
+                if (!TextUtils.isEmpty(invite)) {
+                    return "pg://join?invite=" + invite;
+                }
+            }
+        } catch (Exception e) {
+            FileLog.e(e, false);
+        }
+        if (!TextUtils.isEmpty(hash)) {
+            final int slash = hash.indexOf('/');
+            if (slash >= 0) {
+                hash = hash.substring(0, slash);
+            }
+            if (!TextUtils.isEmpty(hash)) {
+                return "pg://join?invite=" + hash;
+            }
+        }
+        return link;
     }
 
     public static void scrollToFragmentRow(INavigationLayout parentLayout, String rowName) {

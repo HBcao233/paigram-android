@@ -812,7 +812,7 @@ public class ChangeUsernameActivity extends BaseFragment {
                         username = username.substring(1);
                     }
                     if (username.length() > 0) {
-                        String url = "https://" + MessagesController.getInstance(currentAccount).linkPrefix + "/" + username;
+                        String url = "pg://resolve?username=" + username;
                         String text = LocaleController.formatString("UsernameHelpLink", R.string.UsernameHelpLink, url);
                         int index = text.indexOf(url);
                         SpannableStringBuilder textSpan = new SpannableStringBuilder(text);
@@ -839,7 +839,7 @@ public class ChangeUsernameActivity extends BaseFragment {
             tme.setLines(1);
             tme.setPadding(0, 0, 0, 0);
             tme.setSingleLine(true);
-            tme.setText(getMessagesController().linkPrefix + "/");
+            tme.setText("pg://resolve?username=");
             tme.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17);
             tme.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
             tme.setGravity((LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP);

@@ -2941,7 +2941,7 @@ public class MessageObject {
                 messageText = replaceWithLink(getString(ChatObject.isChannelAndNotMegaGroup(chat) ? R.string.ActionInviteChannelUser : R.string.ActionInviteUser), "un1", fromUser);
             }
             if (action.invite != null && !TextUtils.isEmpty(action.invite.link)) {
-                messageText = TextUtils.concat(messageText, " ", action.invite.link);
+                messageText = TextUtils.concat(messageText, " ", AndroidUtilities.normalizeInviteLink(action.invite.link));
             }
         } else if (event.action instanceof TLRPC.TL_channelAdminLogEventActionToggleNoForwards) {
             TLRPC.TL_channelAdminLogEventActionToggleNoForwards action = (TLRPC.TL_channelAdminLogEventActionToggleNoForwards) event.action;
@@ -2965,7 +2965,7 @@ public class MessageObject {
             messageText = replaceWithLink(messageText, "un2", action.invite);
         } else if (event.action instanceof TLRPC.TL_channelAdminLogEventActionExportedInviteRevoke) {
             TLRPC.TL_channelAdminLogEventActionExportedInviteRevoke action = (TLRPC.TL_channelAdminLogEventActionExportedInviteRevoke) event.action;
-            messageText = replaceWithLink(formatString(R.string.ActionRevokedInviteLinkClickable, action.invite.link), "un1", fromUser);
+            messageText = replaceWithLink(formatString(R.string.ActionRevokedInviteLinkClickable, AndroidUtilities.normalizeInviteLink(action.invite.link)), "un1", fromUser);
             messageText = replaceWithLink(messageText, "un2", action.invite);
         } else if (event.action instanceof TLRPC.TL_channelAdminLogEventActionExportedInviteEdit) {
             TLRPC.TL_channelAdminLogEventActionExportedInviteEdit action = (TLRPC.TL_channelAdminLogEventActionExportedInviteEdit) event.action;
@@ -6705,7 +6705,7 @@ public class MessageObject {
                 id = "game";
             } else if (object instanceof TLRPC.TL_chatInviteExported) {
                 TLRPC.TL_chatInviteExported invite = (TLRPC.TL_chatInviteExported) object;
-                name = invite.link.replace('\n', ' ');
+                name = AndroidUtilities.normalizeInviteLink(invite.link).replace('\n', ' ');
                 id = "invite";
                 spanObject = invite;
             } else if (object instanceof TLRPC.ForumTopic) {

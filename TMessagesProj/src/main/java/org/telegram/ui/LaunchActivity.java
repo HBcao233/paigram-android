@@ -2229,6 +2229,36 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                     }
                                     break;
                                 }
+                                case "pg": {
+                                    String url = data.toString();
+                                    if (url.startsWith("pg:resolve")) {
+                                        data = Uri.parse("pg://resolve" + url.substring("pg:resolve".length()));
+                                    } else if (url.startsWith("pg:join")) {
+                                        data = Uri.parse("pg://join" + url.substring("pg:join".length()));
+                                    }
+                                    String schemeAction = data.getHost();
+                                    if (TextUtils.isEmpty(schemeAction)) {
+                                        List<String> pathSegments = data.getPathSegments();
+                                        if (pathSegments != null && !pathSegments.isEmpty()) {
+                                            schemeAction = pathSegments.get(0);
+                                        }
+                                    }
+                                    if ("resolve".equalsIgnoreCase(schemeAction)) {
+                                        username = data.getQueryParameter("username");
+                                        if (TextUtils.isEmpty(username)) {
+                                            username = data.getQueryParameter("domain");
+                                        }
+                                        if (!TextUtils.isEmpty(username) && username.startsWith("@")) {
+                                            username = username.substring(1);
+                                        }
+                                    } else if ("join".equalsIgnoreCase(schemeAction)) {
+                                        group = data.getQueryParameter("invite");
+                                        if (TextUtils.isEmpty(group)) {
+                                            group = data.getQueryParameter("hash");
+                                        }
+                                    }
+                                    break;
+                                }
                                 case "tg2": {
                                     String url = data.toString();
                                     if (url.startsWith("tg2:premium_offer") || url.startsWith("tg2://premium_offer")) {

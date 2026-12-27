@@ -6628,7 +6628,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
             if (!TextUtils.isEmpty(username = ChatObject.getPublicUsername(currentChat))) {
                 url = accountInstance.getMessagesController().linkPrefix + "/" + username;
             } else {
-                url = chatFull != null && chatFull.exported_invite != null ? chatFull.exported_invite.link : null;
+                url = chatFull != null && chatFull.exported_invite != null ? AndroidUtilities.normalizeInviteLink(chatFull.exported_invite.link) : null;
             }
             if (TextUtils.isEmpty(url)) {
                 TLRPC.TL_messages_exportChatInvite req = new TLRPC.TL_messages_exportChatInvite();
@@ -6639,7 +6639,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                         if (chatFull != null) {
                             chatFull.exported_invite = invite;
                         } else {
-                            openShareAlert(true, null, invite.link, copy);
+                            openShareAlert(true, null, AndroidUtilities.normalizeInviteLink(invite.link), copy);
                         }
                     }
                 }));
@@ -6658,7 +6658,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                 accountInstance.getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                     if (response instanceof TL_phone.exportedGroupCallInvite) {
                         TL_phone.exportedGroupCallInvite invite = (TL_phone.exportedGroupCallInvite) response;
-                        invites[num] = invite.link;
+                        invites[num] = AndroidUtilities.normalizeInviteLink(invite.link);
                     } else {
                         invites[num] = "";
                     }
