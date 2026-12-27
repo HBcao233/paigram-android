@@ -92,7 +92,6 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.LinkSpanDrawable;
 import org.telegram.ui.Components.OutlineEditText;
 import org.telegram.ui.Components.OutlineTextContainerView;
-import org.telegram.ui.Components.PermissionRequest;
 import org.telegram.ui.Components.RadialProgressView;
 import org.telegram.ui.Components.ScaleStateListAnimator;
 import org.telegram.ui.Components.TextHelper;
@@ -894,15 +893,7 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
             return;
         }
 
-        if (checkBox.isChecked()) {
-            PermissionRequest.ensurePermission(R.raw.permission_request_contacts, R.string.PermissionNoContactsSaving, Manifest.permission.WRITE_CONTACTS, granted -> {
-                if (granted) {
-                    done();
-                }
-            });
-        } else {
-            done();
-        }
+        done();
     }
 
     private void done() {
@@ -950,7 +941,7 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         }, ConnectionsManager.RequestFlagFailOnServerErrors);
         ConnectionsManager.getInstance(currentAccount).bindRequestToGuid(reqId, classGuid);
 
-        if (checkBox.isChecked()) {
+        if (checkBox.isChecked() && ContactsController.hasContactsWritePermission()) {
             saveContact(getContext(), phone, firstName, lastName, null, account);
         }
     }
