@@ -465,7 +465,6 @@
     beq         2f
 
 .irp lowbit, 1, 2, 4, 8, 16
-local skip1
 .if (dst_w_bpp <= (lowbit * 8)) && ((lowbit * 8) < (pixblock_size * dst_w_bpp))
 .if lowbit < 16 /* we don't need more than 16-byte alignment */
     tst         DST_R, #lowbit
