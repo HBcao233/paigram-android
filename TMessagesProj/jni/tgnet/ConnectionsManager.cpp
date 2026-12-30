@@ -414,6 +414,13 @@ void ConnectionsManager::loadConfig() {
         buffer->reuse();
     }
 
+    if (currentUserId == 0 && currentDatacenterId > 1) {
+        // Only dc1 receives the dynamic tunnel address. Recover from a config where a timed out
+        // request has switched an unauthorized account to another (unreachable) datacenter.
+        if (LOGS_ENABLED) DEBUG_D("reset current dc %u to 1", currentDatacenterId);
+        currentDatacenterId = 1;
+    }
+
     if (currentDatacenterId != 0 && currentUserId) {
         Datacenter *datacenter = getDatacenterWithId(currentDatacenterId);
         if (datacenter == nullptr || !datacenter->hasPermanentAuthKey()) {
@@ -2774,14 +2781,21 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t 
                     }
                     allDc.push_back(datacenter.first);
                 }
-                uint8_t index;
-                RAND_bytes(&index, 1);
-                datacenterId = allDc[index % allDc.size()];
-                if (dynamic_cast<TL_help_getConfig *>(request->rawRequest)) {
+                bool isGetConfig = dynamic_cast<TL_help_getConfig *>(request->rawRequest) != nullptr;
+                if (isGetConfig) {
                     updatingDcStartTime = currentTime;
-                    request->datacenterId = datacenterId;
-                } else {
-                    currentDatacenterId = datacenterId;
+                }
+                // With a single datacenter allDc is empty (indexing it crashes), and a datacenter with
+                // a dynamic tunnel address has no usable alternatives: keep retrying the same one.
+                if (!allDc.empty() && manuallyConfiguredDatacenters.find(datacenterId) == manuallyConfiguredDatacenters.end()) {
+                    uint8_t index;
+                    RAND_bytes(&index, 1);
+                    datacenterId = allDc[index % allDc.size()];
+                    if (isGetConfig) {
+                        request->datacenterId = datacenterId;
+                    } else {
+                        currentDatacenterId = datacenterId;
+                    }
                 }
             }
         }
@@ -3525,9 +3539,25 @@ void ConnectionsManager::applyDatacenterAddress(uint32_t datacenterId, std::stri
             // The address comes from the dynamic tunnel status endpoint, so help.getConfig
             // must not replace it with a stale address from the server configuration.
             manuallyConfiguredDatacenters.insert(datacenterId);
+            bool sameAddress = datacenter->addressesIpv4.size() == 1
+                    && datacenter->addressesIpv4[0].address == ipAddress
+                    && (uint32_t) datacenter->addressesIpv4[0].port == port
+                    && datacenter->addressesIpv6.empty()
+                    && datacenter->addressesIpv4Download.empty()
+                    && datacenter->addressesIpv6Download.empty();
+            if (sameAddress) {
+                // Don't drop a working connection or restart a handshake that is in progress.
+                if (LOGS_ENABLED) DEBUG_D("dc%u address %s:%u is not changed", datacenterId, ipAddress.c_str(), port);
+                return;
+            }
             std::vector<TcpAddress> addresses;
             addresses.emplace_back(ipAddress, port, 0, "");
+            std::vector<TcpAddress> noAddresses;
             datacenter->suspendConnections(true);
+            // Drop addresses saved from an old help.getConfig, they don't point to the tunnel.
+            datacenter->replaceAddresses(noAddresses, TcpAddressFlagIpv6);
+            datacenter->replaceAddresses(noAddresses, TcpAddressFlagDownload);
+            datacenter->replaceAddresses(noAddresses, TcpAddressFlagDownload | TcpAddressFlagIpv6);
             datacenter->replaceAddresses(addresses, 0);
             datacenter->resetAddressAndPortNum();
             saveConfig();

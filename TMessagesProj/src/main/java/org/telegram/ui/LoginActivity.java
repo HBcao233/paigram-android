@@ -3426,9 +3426,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 loginRequestId = 0;
                 TeamgramServerConfig.invalidateDcAddress(host, port);
                 needHideProgress(true);
+                final int connectionState = ConnectionsManager.getInstance(currentAccount).getConnectionState();
+                final boolean serverReachable = connectionState == ConnectionsManager.ConnectionStateConnected || connectionState == ConnectionsManager.ConnectionStateUpdating;
+                if (activityMode == MODE_LOGIN && serverReachable && !UserConfig.getInstance(currentAccount).isClientActivated()) {
+                    // The server responds but the request never completes: the saved auth key may be
+                    // unknown to a recycled server, so generate a new one for the next attempt.
+                    ConnectionsManager.getInstance(currentAccount).cleanup(true);
+                }
                 needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.LoginRequestTimeout));
             };
-            AndroidUtilities.runOnUIThread(loginTimeoutRunnable, 20000);
+            // Must cover a dropped connection, a reconnect and a full handshake (perm key, temp key, bind).
+            AndroidUtilities.runOnUIThread(loginTimeoutRunnable, 30000);
         }
 
         private boolean numberFilled;
