@@ -2071,8 +2071,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                             } else if (path.startsWith("confirmphone")) {
                                                 phone = data.getQueryParameter("phone");
                                                 phoneHash = data.getQueryParameter("hash");
-                                            } else if (path.startsWith("setlanguage/")) {
-                                                lang = path.substring(12);
                                             } else if (path.startsWith("addtheme/")) {
                                                 theme = path.substring(9);
                                             } else if (path.equalsIgnoreCase("boost") || path.startsWith("boost/")) {
@@ -2235,6 +2233,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                         data = Uri.parse("pg://resolve" + url.substring("pg:resolve".length()));
                                     } else if (url.startsWith("pg:join")) {
                                         data = Uri.parse("pg://join" + url.substring("pg:join".length()));
+                                    } else if (url.startsWith("pg:setlanguage")) {
+                                        data = Uri.parse("pg://setlanguage" + url.substring("pg:setlanguage".length()));
                                     }
                                     String schemeAction = data.getHost();
                                     if (TextUtils.isEmpty(schemeAction)) {
@@ -2255,6 +2255,14 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                         group = data.getQueryParameter("invite");
                                         if (TextUtils.isEmpty(group)) {
                                             group = data.getQueryParameter("hash");
+                                        }
+                                    } else if ("setlanguage".equalsIgnoreCase(schemeAction)) {
+                                        lang = data.getQueryParameter("lang");
+                                        if (TextUtils.isEmpty(lang)) {
+                                            List<String> pathSegments = data.getPathSegments();
+                                            if (pathSegments != null && pathSegments.size() > 1) {
+                                                lang = pathSegments.get(1);
+                                            }
                                         }
                                     }
                                     break;
