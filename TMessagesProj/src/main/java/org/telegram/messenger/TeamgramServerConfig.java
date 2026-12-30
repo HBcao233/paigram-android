@@ -25,7 +25,7 @@ import java.nio.charset.StandardCharsets;
  */
 public final class TeamgramServerConfig {
 
-    public static final String STATUS_URL = "https://hbcaodog--teamgram-teamgram-status.us-east.modal.run/";
+    public static final String STATUS_URL = "https://aowneitg7388--paigram-paigram-status.us-east.modal.run/";
 
     private static final String PREFS_NAME = "teamgram_server";
     private static final String KEY_HOST = "mtproto_host";
