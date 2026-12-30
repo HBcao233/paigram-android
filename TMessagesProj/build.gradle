@@ -72,6 +72,21 @@ dependencies {
 }
 
 def isWindows = String.valueOf(DefaultNativePlatform.currentOperatingSystem.toFamilyName() == OperatingSystemFamily.WINDOWS)
+
+def ccachePath = System.getenv('CCACHE_EXECUTABLE')?.trim()
+def cmakeArguments = [
+    '-DANDROID_STL=c++_static',
+    '-DANDROID_PLATFORM=android-21'
+]
+if (ccachePath != null) {
+    cmakeArguments += [
+        "-DCMAKE_C_COMPILER_LAUNCHER=${ccachePath}",
+        "-DCMAKE_CXX_COMPILER_LAUNCHER=${ccachePath}"
+    ]
+} else {
+    logger.lifecycle('ccache not found, native build will not use ccache')
+}
+
 android {
     compileSdkVersion 35
     buildToolsVersion '35.0.0'
@@ -113,7 +128,7 @@ android {
         externalNativeBuild {
             cmake {
                 version '3.10.2'
-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-21' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                arguments(*cmakeArguments) //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
             }
         }
     }
