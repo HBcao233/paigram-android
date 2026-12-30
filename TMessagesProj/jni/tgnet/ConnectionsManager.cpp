@@ -2049,6 +2049,7 @@ void ConnectionsManager::switchBackend(bool restart) {
             Handshake::cleanupServerKeys();
         }
         datacenters.clear();
+        manuallyConfiguredDatacenters.clear();
         initDatacenters();
         saveConfig();
         if (restart) {
@@ -3430,6 +3431,9 @@ void ConnectionsManager::updateDcSettings(uint32_t dcNum, bool workaround, bool 
 
             if (!map.empty()) {
                 for (auto & iter : map) {
+                    if (manuallyConfiguredDatacenters.find(iter.first) != manuallyConfiguredDatacenters.end()) {
+                        continue;
+                    }
                     Datacenter *datacenter = getDatacenterWithId(iter.first);
                     DatacenterInfo *info = iter.second.get();
                     if (datacenter == nullptr) {
@@ -3518,6 +3522,9 @@ void ConnectionsManager::applyDatacenterAddress(uint32_t datacenterId, std::stri
     scheduleTask([&, datacenterId, ipAddress, port] {
         Datacenter *datacenter = getDatacenterWithId(datacenterId);
         if (datacenter != nullptr) {
+            // The address comes from the dynamic tunnel status endpoint, so help.getConfig
+            // must not replace it with a stale address from the server configuration.
+            manuallyConfiguredDatacenters.insert(datacenterId);
             std::vector<TcpAddress> addresses;
             addresses.emplace_back(ipAddress, port, 0, "");
             datacenter->suspendConnections(true);

@@ -248,6 +248,7 @@ private:
     std::map<uint32_t, std::vector<std::unique_ptr<NetworkMessage>>> genericMediaMessagesToDatacenters;
     std::map<uint32_t, std::vector<std::unique_ptr<NetworkMessage>>> tempMessagesToDatacenters;
     std::vector<uint32_t> unknownDatacenterIds;
+    std::unordered_set<uint32_t> manuallyConfiguredDatacenters;
     std::vector<std::pair<Datacenter *, ConnectionType>> neededDatacenters;
     std::map<uint32_t, uint32_t> downloadRunningRequestCount;
     std::map<uint32_t, uint32_t> downloadCancelRunningRequestCount;

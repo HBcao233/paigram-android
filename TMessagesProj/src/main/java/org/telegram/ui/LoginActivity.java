@@ -141,6 +141,7 @@ import org.telegram.messenger.PushListenerController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SRPHelper;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.TeamgramServerConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
@@ -1152,10 +1153,14 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     private void needShowAlert(String title, String text) {
-        if (text == null || getParentActivity() == null) {
+        Activity parentActivity = getParentActivity();
+        if (text == null || parentActivity == null) {
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        if (parentActivity.isFinishing() || parentActivity.isDestroyed()) {
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(parentActivity);
         builder.setTitle(title);
         builder.setMessage(text);
         builder.setPositiveButton(getString("OK", R.string.OK), null);
@@ -1992,7 +1997,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         private boolean confirmedNumber = false;
         private boolean emailMode;
         private int loginRequestToken = 0;
+        private int loginRequestId = 0;
         private Runnable loginTimeoutRunnable;
+        private TeamgramServerConfig.Callback pendingAddressCallback;
 
         private int titleClickCount = 0;
         private long lastTitleClick = 0;
@@ -2891,11 +2898,27 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             }
         }
 
+        private void cancelPendingAddressCallback() {
+            if (pendingAddressCallback != null) {
+                TeamgramServerConfig.cancelFetchCallback(pendingAddressCallback);
+                pendingAddressCallback = null;
+            }
+        }
+
+        private void cancelLoginRequest() {
+            cancelLoginTimeout();
+            cancelPendingAddressCallback();
+            if (loginRequestId != 0) {
+                ConnectionsManager.getInstance(currentAccount).cancelRequest(loginRequestId, true);
+                loginRequestId = 0;
+            }
+        }
+
         @Override
         public void onCancelPressed() {
             nextPressed = false;
             loginRequestToken++;
-            cancelLoginTimeout();
+            cancelLoginRequest();
         }
 
         @Override
@@ -3261,12 +3284,45 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             phoneInputData.phoneNumber = emailMode ? phone : "+" + codeField.getText() + " " + phoneField.getText();
             phoneInputData.country = emailMode ? null : currentCountry;
             phoneInputData.patterns = emailMode ? null : phoneFormatMap.get(codeField.getText().toString());
-            cancelLoginTimeout();
+            cancelLoginRequest();
             final int requestToken = ++loginRequestToken;
+            needShowProgress(0);
+            final TeamgramServerConfig.Callback addressCallback = new TeamgramServerConfig.Callback() {
+                @Override
+                public void onAddress(String host, int port) {
+                    if (requestToken != loginRequestToken) {
+                        return;
+                    }
+                    pendingAddressCallback = null;
+                    sendCodeRequestWithAddress(req, params, requestToken, host, port, phoneInputData, phone);
+                }
+
+                @Override
+                public void onFailure() {
+                    if (requestToken != loginRequestToken) {
+                        return;
+                    }
+                    pendingAddressCallback = null;
+                    cancelLoginTimeout();
+                    loginRequestToken++;
+                    loginRequestId = 0;
+                    nextPressed = false;
+                    needHideProgress(false);
+                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.LoginRequestFailed));
+                }
+            };
+            pendingAddressCallback = addressCallback;
+            TeamgramServerConfig.fetchDcAddress(addressCallback);
+        }
+
+        private void sendCodeRequestWithAddress(final TLObject req, final Bundle params, final int requestToken,
+                                                final String host, final int port, final PhoneInputData phoneInputData,
+                                                final String phone) {
             int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                 if (requestToken != loginRequestToken) {
                     return;
                 }
+                loginRequestId = 0;
                 cancelLoginTimeout();
                 nextPressed = false;
                 if (error == null && response != null) {
@@ -3346,6 +3402,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         }
                     }
                     if (!errorHandled) {
+                        TeamgramServerConfig.invalidateDcAddress(host, port);
                         String failMessage = getString(R.string.LoginRequestFailed);
                         if (error != null && !TextUtils.isEmpty(error.text)) {
                             failMessage = failMessage + "\n" + error.text;
@@ -3357,6 +3414,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     needHideProgress(false);
                 }
             }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagTryDifferentDc | ConnectionsManager.RequestFlagEnableUnauthorized);
+            loginRequestId = reqId;
             needShowProgress(reqId);
             loginTimeoutRunnable = () -> {
                 loginTimeoutRunnable = null;
@@ -3365,6 +3423,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 }
                 nextPressed = false;
                 loginRequestToken++;
+                loginRequestId = 0;
+                TeamgramServerConfig.invalidateDcAddress(host, port);
                 needHideProgress(true);
                 needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.LoginRequestTimeout));
             };
@@ -3531,7 +3591,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             super.onDestroyActivity();
             nextPressed = false;
             loginRequestToken++;
-            cancelLoginTimeout();
+            cancelLoginRequest();
             if (cancelRequestingPasskey != null) {
                 cancelRequestingPasskey.run();
                 cancelRequestingPasskey = null;
