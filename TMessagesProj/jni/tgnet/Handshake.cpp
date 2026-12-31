@@ -55,6 +55,11 @@ void Handshake::beginHandshake(bool reconnect) {
         connection->suspendConnection();
         connection->connect();
     }
+    // suspendConnection() reports the handshake connection as closed, which sets
+    // needResendData. We are already sending a fresh req_pq_multi below, so clear it
+    // here; otherwise onHandshakeConnectionConnected() would send a second req_pq_multi
+    // on the same connection and the two responses would mismatch authNonce forever.
+    needResendData = false;
 
     auto request = new TL_req_pq_multi();
     request->nonce = std::make_unique<ByteArray>(16);
