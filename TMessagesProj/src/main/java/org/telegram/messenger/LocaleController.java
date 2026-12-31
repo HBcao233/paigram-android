@@ -3159,6 +3159,7 @@ public class LocaleController {
         }
         loadingRemoteLanguages = true;
         TLRPC.TL_langpack_getLanguages req = new TLRPC.TL_langpack_getLanguages();
+        req.lang_pack = "android";
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
             if (response instanceof Vector) {
                 AndroidUtilities.runOnUIThread(() -> {
@@ -3262,6 +3263,7 @@ public class LocaleController {
             } else {
                 FileLog.d("applyRemoteLanguage getLangPack of base");
                 TLRPC.TL_langpack_getLangPack req = new TLRPC.TL_langpack_getLangPack();
+                req.lang_pack = "android";
                 req.lang_code = localeInfo.getBaseLangCode();
                 requested[0]++;
                 ConnectionsManager.getInstance(currentAccount).sendRequest(req, (TLObject response, TLRPC.TL_error error) -> {
@@ -3294,6 +3296,7 @@ public class LocaleController {
                 }
                 FileLog.d("applyRemoteLanguage getLangPack");
                 TLRPC.TL_langpack_getLangPack req = new TLRPC.TL_langpack_getLangPack();
+                req.lang_pack = "android";
                 req.lang_code = localeInfo.getLangCode();
                 requested[0]++;
                 return ConnectionsManager.getInstance(currentAccount).sendRequest(req, (TLObject response, TLRPC.TL_error error) -> {

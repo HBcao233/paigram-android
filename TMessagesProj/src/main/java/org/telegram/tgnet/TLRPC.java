@@ -61528,8 +61528,9 @@ public class TLRPC {
     }
 
     public static class TL_langpack_getLangPack extends TLObject {
-        public static final int constructor = 0x9ab5c58e;
+        public static final int constructor = 0xf2f2330a;
 
+        public String lang_pack;
         public String lang_code;
 
         public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
@@ -61538,13 +61539,15 @@ public class TLRPC {
 
         public void serializeToStream(OutputSerializedData stream) {
             stream.writeInt32(constructor);
+            stream.writeString(lang_pack);
             stream.writeString(lang_code);
         }
     }
 
     public static class TL_langpack_getStrings extends TLObject {
-        public static final int constructor = 0x2e1ee318;
+        public static final int constructor = 0xefea3803;
 
+        public String lang_pack;
         public String lang_code;
         public ArrayList<String> keys = new ArrayList<>();
 
@@ -61554,6 +61557,7 @@ public class TLRPC {
 
         public void serializeToStream(OutputSerializedData stream) {
             stream.writeInt32(constructor);
+            stream.writeString(lang_pack);
             stream.writeString(lang_code);
             Vector.serializeString(stream, keys);
         }
@@ -61579,7 +61583,9 @@ public class TLRPC {
     }
 
     public static class TL_langpack_getLanguages extends TLObject {
-        public static final int constructor = 0x800fd57d;
+        public static final int constructor = 0x42c6978f;
+
+        public String lang_pack;
 
         public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
             return Vector.TLDeserialize(stream, constructor, exception, TL_langPackLanguage::TLdeserialize);
@@ -61587,6 +61593,7 @@ public class TLRPC {
 
         public void serializeToStream(OutputSerializedData stream) {
             stream.writeInt32(constructor);
+            stream.writeString(lang_pack);
         }
     }
 

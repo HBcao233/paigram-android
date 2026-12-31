@@ -7882,6 +7882,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             loadingLocaleDialog = true;
 
             TLRPC.TL_langpack_getStrings req = new TLRPC.TL_langpack_getStrings();
+            req.lang_pack = "android";
             req.lang_code = infos[1].getLangCode();
             req.keys.add("English");
             req.keys.add("ChooseYourLanguage");
@@ -7905,6 +7906,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             }, ConnectionsManager.RequestFlagWithoutLogin);
 
             req = new TLRPC.TL_langpack_getStrings();
+            req.lang_pack = "android";
             req.lang_code = infos[0].getLangCode();
             req.keys.add("English");
             req.keys.add("ChooseYourLanguage");

@@ -516,6 +516,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             return;
         }
         TLRPC.TL_langpack_getStrings req = new TLRPC.TL_langpack_getStrings();
+        req.lang_pack = "android";
         if (systemInfo != currentLocaleInfo) {
             req.lang_code = systemInfo.getLangCode();
             localeInfo = systemInfo;
